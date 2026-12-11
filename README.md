@@ -105,4 +105,39 @@ extension.
 - **Empty license** = the device is likely revoked by that merchant → swap device / use a
   remote CDM.
 - Once you have `kid:key`, content is standard CENC → decrypt with `mp4decrypt` / shaka-packager.
-```
+
+## Research notes
+
+How a SigmaDRM license exchange is structured, for anyone studying the protocol or building
+analysis tooling on top of this library. The library handles the protocol; identifying the
+inputs for a given deployment is the manual part.
+
+1. **Recognising SigmaDRM.** A license request is a `POST` to `.../license/verify/{playready|widevine}`
+   carrying a base64 `custom-data` header; the client bundle references `sigma_drm.js` /
+   `SigmaPacker` / `custom-data`.
+2. **PlayReady is the clean path.** SigmaDRM's optional WASM "license encryption" packs only the
+   Widevine path, so PlayReady challenges can be reproduced directly with a `.prd` device.
+3. **PSSH.** For DASH, the `<ContentProtection>` element for
+   `urn:uuid:9a04f079-9840-4286-ab92-e65be0885f95` carries the PlayReady `<cenc:pssh>`.
+4. **The four identifiers** (decode the `custom-data` header, or read them from the service's
+   own player configuration):
+   - `merchantId`, `appId` — static per application.
+   - `sessionId` — per-session token; short-lived (JWT `exp`, often minutes).
+   - `userId` — must match the sessionId JWT's `sdi.user`; omit it and the library derives it.
+     Use `pysigmadrm decode-token <jwt>` to inspect.
+5. **License host** — frequently self-hosted (`drm.<domain>` / `sdrm.<domain>`) rather than
+   `license.sigmadrm.com`.
+6. The returned license is standard CENC; a recovered `kid:key` is consumed by standard tools.
+
+## Disclaimer
+
+1. This project is for educational and security-research purposes only.
+2. It requires a valid DRM device (`.prd` / `.wvd`), which is **not** provided by this project.
+3. This project does not condone piracy or any action against the terms of any DRM system.
+4. All work here is the result of reverse-engineering, publicly available research, and trial
+   and error.
+5. Do not use this software to access any content for which you do not hold the legal rights or
+   explicit permission.
+6. The authors and contributors are not responsible for any misuse or for any illegal activity
+   performed with this software.
+7. By using this software you agree to comply with all applicable laws and regulations.
