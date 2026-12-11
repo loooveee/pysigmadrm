@@ -129,6 +129,24 @@ inputs for a given deployment is the manual part.
    `license.sigmadrm.com`.
 6. The returned license is standard CENC; a recovered `kid:key` is consumed by standard tools.
 
+### Vendor endpoints (defaults; deployments often self-host)
+
+| System        | Production                                            |
+|---------------|-------------------------------------------------------|
+| Widevine      | `license.sigmadrm.com/license/verify/widevine`        |
+| PlayReady     | `license.sigmadrm.com/license/verify/playready`       |
+| FairPlay      | `license.sigmadrm.com/license/verify/fairplay`        |
+| FairPlay cert | `cert.sigmadrm.com/app/fairplay/{merchantId}/{appId}` |
+
+(Staging mirrors these as `license-staging.` / `cert-staging.`.)
+
+### Authorization modes
+
+Configured per app: **Allow All**, **Deny All**, **JWT**, **Callback**, plus a **License Proxy**
+model. In JWT mode the `sessionId` is a JWT whose `sdi` (a stringified JSON) carries the rights
+the server enforces: `user`, `merchant`, `asset`, and CRT options `keyExpireTime`,
+`securityLevel`, `hdcpLevel`, `storeLicense`, `storeLicenseTime`, `allowRoot`.
+
 ## Disclaimer
 
 1. This project is for educational and security-research purposes only.
